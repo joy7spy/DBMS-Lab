@@ -1,0 +1,38 @@
+{% extends 'bookmarks/base.html' %}
+{% block title %}Delete Bookmark{% endblock %}
+
+{% block content %}
+<style>
+    .delete-card {
+        background: white; border-radius: 14px; padding: 40px;
+        max-width: 500px; margin: 0 auto; text-align: center;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07); border: 2px solid #fee2e2;
+    }
+    .delete-icon { font-size: 56px; margin-bottom: 16px; }
+    .delete-card h1 { font-size: 22px; font-weight: 700; color: #991b1b; margin-bottom: 12px; }
+    .delete-card p  { color: #6b7280; font-size: 15px; margin-bottom: 8px; }
+    .bookmark-name {
+        font-weight: 700; color: #1e1b4b; font-size: 17px;
+        background: #f3f4f6; padding: 10px 20px; border-radius: 8px;
+        display: inline-block; margin: 12px 0 24px 0;
+    }
+    .delete-actions { display: flex; gap: 14px; justify-content: center; }
+</style>
+
+<div class="delete-card">
+    <div class="delete-icon">🗑️</div>
+    <h1>Delete Bookmark?</h1>
+    <p>You are about to delete:</p>
+    <div class="bookmark-name">{{ bookmark.title }}</div>
+    <p>This action <strong>cannot be undone</strong>.</p>
+
+    <div class="delete-actions">
+        <form method="POST">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, Delete It</button>
+        </form>
+        <a href="{% url 'bookmark_list' %}" class="btn btn-secondary">Cancel</a>
+    </div>
+</div>
+
+{% endblock %}

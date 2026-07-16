@@ -1,0 +1,81 @@
+{% extends 'base/base.html' %}
+{% block title %}Available Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-book me-2 text-primary"></i>Available Courses</h4>
+    <span class="text-muted small">Credit used: <strong>{{ student.get_registered_credits }} / {{ student.max_credit_limit }}</strong></span>
+</div>
+
+<!-- Search/Filter -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-body py-3">
+        <form method="get" class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <input type="text" name="q" class="form-control" placeholder="Search by title or code..." value="{{ query }}">
+            </div>
+            <div class="col-md-4">
+                <select name="dept" class="form-select">
+                    <option value="">All Departments</option>
+                    {% for d in departments %}
+                    <option value="{{ d }}" {% if selected_dept == d %}selected{% endif %}>{{ d }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100"><i class="fas fa-search me-1"></i>Filter</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Courses Grid -->
+<div class="row g-3">
+    {% for course in courses %}
+    <div class="col-md-6 col-lg-4">
+        <div class="card h-100 border-0 shadow-sm rounded-4 course-card">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <span class="badge bg-primary fs-6">{{ course.course_code }}</span>
+                    <span class="badge bg-{% if course.is_full %}danger{% else %}success{% endif %}">
+                        {{ course.available_seats }} seats left
+                    </span>
+                </div>
+                <h6 class="fw-bold mt-2 mb-1">{{ course.title }}</h6>
+                <p class="text-muted small mb-2">{{ course.description|truncatechars:80 }}</p>
+                <div class="small text-muted mb-3">
+                    <div><i class="fas fa-clock me-2"></i>{{ course.credit_hours }} credit hours</div>
+                    <div><i class="fas fa-money-bill me-2"></i>৳{{ course.total_fee }}</div>
+                    <div><i class="fas fa-building me-2"></i>{{ course.department }}</div>
+                    {% if course.instructor %}
+                    <div><i class="fas fa-chalkboard-teacher me-2"></i>{{ course.instructor.user.get_full_name }}</div>
+                    {% endif %}
+                    {% if course.schedule %}
+                    <div><i class="fas fa-calendar-alt me-2"></i>{{ course.schedule }}</div>
+                    {% endif %}
+                </div>
+
+                {% if course.id in enrolled_ids %}
+                <button class="btn btn-success btn-sm w-100" disabled>
+                    <i class="fas fa-check me-1"></i>Enrolled
+                </button>
+                {% elif course.is_full %}
+                <button class="btn btn-secondary btn-sm w-100" disabled>
+                    <i class="fas fa-times me-1"></i>Course Full
+                </button>
+                {% else %}
+                <a href="{% url 'register_course' course.id %}" class="btn btn-primary btn-sm w-100">
+                    <i class="fas fa-plus me-1"></i>Register
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5 text-muted">
+        <i class="fas fa-search fa-3x mb-3 opacity-25"></i>
+        <p>No courses found matching your criteria.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

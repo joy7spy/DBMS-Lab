@@ -1,0 +1,144 @@
+{% extends 'base/base.html' %}
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h4 class="fw-bold mb-1">Welcome, {{ student.user.get_full_name }}</h4>
+        <p class="text-muted mb-0">Student ID: <strong>{{ student.student_id }}</strong> &bull; {{ student.department }} &bull; Semester {{ student.semester }}</p>
+    </div>
+    <a href="{% url 'available_courses' %}" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Register Course</a>
+</div>
+
+<!-- Stats Row -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 bg-primary text-white rounded-4 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-white-50 small mb-1">Registered Credits</p>
+                        <h3 class="fw-bold mb-0">{{ total_credits }} / {{ student.max_credit_limit }}</h3>
+                    </div>
+                    <i class="fas fa-graduation-cap fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 bg-success text-white rounded-4 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-white-50 small mb-1">Total Fee</p>
+                        <h3 class="fw-bold mb-0">৳{{ total_fee }}</h3>
+                    </div>
+                    <i class="fas fa-file-invoice-dollar fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 bg-info text-white rounded-4 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-white-50 small mb-1">Amount Paid</p>
+                        <h3 class="fw-bold mb-0">৳{{ total_paid }}</h3>
+                    </div>
+                    <i class="fas fa-check-circle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-lg-3">
+        <div class="card border-0 bg-warning text-white rounded-4 shadow-sm">
+            <div class="card-body p-3">
+                <div class="d-flex align-items-center">
+                    <div class="flex-grow-1">
+                        <p class="text-white-50 small mb-1">Balance Due</p>
+                        <h3 class="fw-bold mb-0">৳{{ balance_due }}</h3>
+                    </div>
+                    <i class="fas fa-exclamation-triangle fa-2x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Enrolled Courses -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+    <div class="card-header bg-white border-0 pt-3 pb-0">
+        <h6 class="fw-bold text-uppercase text-muted small">
+            <i class="fas fa-book-open me-2 text-primary"></i>Enrolled Courses
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        {% if approved_enrollments %}
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Code</th><th>Course</th><th>Credits</th><th>Fee</th><th>Schedule</th><th>Status</th><th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for e in approved_enrollments %}
+                    <tr>
+                        <td><span class="badge bg-primary">{{ e.course.course_code }}</span></td>
+                        <td>{{ e.course.title }}</td>
+                        <td>{{ e.course.credit_hours }}</td>
+                        <td>৳{{ e.course.total_fee }}</td>
+                        <td><small class="text-muted">{{ e.course.schedule|default:"-" }}</small></td>
+                        <td><span class="badge bg-success">Approved</span></td>
+                        <td>
+                            <form method="post" action="{% url 'drop_course' e.id %}" onsubmit="return confirm('Drop this course?')">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Drop</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-book fa-3x mb-3 opacity-25"></i>
+            <p>No approved enrollments yet. <a href="{% url 'available_courses' %}">Register for courses</a>.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Pending Enrollments -->
+{% if pending_enrollments %}
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-header bg-white border-0 pt-3 pb-0">
+        <h6 class="fw-bold text-uppercase text-muted small">
+            <i class="fas fa-clock me-2 text-warning"></i>Pending Approvals
+        </h6>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Code</th><th>Course</th><th>Credits</th><th>Applied On</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                    {% for e in pending_enrollments %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ e.course.course_code }}</span></td>
+                        <td>{{ e.course.title }}</td>
+                        <td>{{ e.course.credit_hours }}</td>
+                        <td><small>{{ e.enrolled_at|date:"M d, Y" }}</small></td>
+                        <td><span class="badge bg-warning text-dark">Pending</span></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

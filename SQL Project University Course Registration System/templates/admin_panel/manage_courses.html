@@ -1,0 +1,44 @@
+{% extends 'base/base.html' %}
+{% block title %}Manage Courses{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4 class="fw-bold mb-0"><i class="fas fa-book me-2 text-primary"></i>Manage Courses</h4>
+    <a href="/admin/courses/course/add/" class="btn btn-primary"><i class="fas fa-plus me-2"></i>Add Course</a>
+</div>
+
+<div class="card border-0 shadow-sm rounded-4">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Code</th><th>Title</th><th>Dept</th><th>Credits</th><th>Fee</th><th>Instructor</th><th>Enrolled</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                    {% for c in courses %}
+                    <tr>
+                        <td><span class="badge bg-primary">{{ c.course_code }}</span></td>
+                        <td>{{ c.title }}</td>
+                        <td><small>{{ c.department }}</small></td>
+                        <td>{{ c.credit_hours }}</td>
+                        <td>৳{{ c.total_fee }}</td>
+                        <td><small>{{ c.instructor.user.get_full_name|default:"-" }}</small></td>
+                        <td>{{ c.enrolled_count }}/{{ c.max_students }}</td>
+                        <td>
+                            <span class="badge bg-{% if c.status == 'active' %}success{% elif c.status == 'inactive' %}secondary{% else %}danger{% endif %}">
+                                {{ c.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="/admin/courses/course/{{ c.id }}/change/" class="btn btn-sm btn-outline-primary">Edit</a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="9" class="text-center text-muted py-4">No courses found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends 'bookmarks/base.html' %}
+{% block title %}{{ bookmark.title }}{% endblock %}
+
+{% block content %}
+<style>
+    .detail-card {
+        background: white; border-radius: 14px; padding: 36px;
+        max-width: 680px; margin: 0 auto;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.07); border: 1px solid #e5e7eb;
+    }
+    .detail-title { font-size: 26px; font-weight: 700; color: #1e1b4b; margin-bottom: 16px; }
+    .visit-btn {
+        background: linear-gradient(135deg, #4f46e5, #7c3aed);
+        color: white; padding: 11px 22px; border-radius: 10px;
+        text-decoration: none; font-weight: 600; font-size: 14px;
+        display: inline-block; margin-bottom: 28px;
+    }
+    .visit-btn:hover { opacity: 0.9; }
+    .detail-section { margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid #f3f4f6; }
+    .detail-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px; color: #9ca3af; margin-bottom: 8px; }
+    .detail-text  { font-size: 15px; color: #374151; line-height: 1.6; word-break: break-all; }
+    .detail-actions { display: flex; gap: 12px; margin-top: 24px; }
+</style>
+
+<div class="detail-card">
+    <div class="detail-title">🔖 {{ bookmark.title }}</div>
+
+    <a href="{{ bookmark.url }}" target="_blank" class="visit-btn">🌐 Visit Website ↗</a>
+
+    <div class="detail-section">
+        <div class="detail-label">URL</div>
+        <p class="detail-text">{{ bookmark.url }}</p>
+    </div>
+
+    {% if bookmark.description %}
+    <div class="detail-section">
+        <div class="detail-label">Description</div>
+        <p class="detail-text">{{ bookmark.description }}</p>
+    </div>
+    {% endif %}
+
+    {% if bookmark.tags_list %}
+    <div class="detail-section">
+        <div class="detail-label">Tags</div>
+        {% for tag in bookmark.tags_list %}
+        <span class="tag">{{ tag }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if bookmark.created_at %}
+    <div class="detail-section">
+        <div class="detail-label">Date Added</div>
+        <p class="detail-text">{{ bookmark.created_at|date:"F d, Y" }}</p>
+    </div>
+    {% endif %}
+
+    <div class="detail-actions">
+        <a href="{% url 'bookmark_list' %}"          class="btn btn-secondary">← Back</a>
+        <a href="{% url 'bookmark_edit'   bookmark.bid %}" class="btn btn-warning">✏️ Edit</a>
+        <a href="{% url 'bookmark_delete' bookmark.bid %}" class="btn btn-danger">🗑 Delete</a>
+    </div>
+</div>
+
+{% endblock %}
